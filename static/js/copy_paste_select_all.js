@@ -179,18 +179,10 @@ const findAndReplace = (searchText, replacement, searchNode) => {
     if (currentNode.nodeType !== 3 || !regex.test(currentNode.data)) {
       continue;
     }
-    const parent = currentNode.parentNode;
-    const frag = (() => {
-      const html = currentNode.data.replace(regex, replacement);
-      const wrap = document.createElement('div');
-      const frag = document.createDocumentFragment();
-      wrap.innerHTML = html;
-      while (wrap.firstChild) {
-        frag.appendChild(wrap.firstChild);
-      }
-      return frag;
-    })();
-    parent.insertBefore(frag, currentNode);
-    parent.removeChild(currentNode);
+    // The text node holds decoded pad text, which can be anything another
+    // author typed (e.g. `<img src=x onerror=...>`). Write the result back as
+    // text: parsing it as HTML would run that markup in the viewer's page.
+    // Changing the node in place also keeps the surrounding formatting span.
+    currentNode.data = currentNode.data.replace(regex, replacement);
   }
 };
